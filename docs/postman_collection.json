@@ -1,0 +1,216 @@
+{
+  "info": {
+    "name": "Spotter fuel route planner",
+    "_postman_id": "8a1c7a4e-6f0b-4a3e-9c55-3f2d1e0b7a11",
+    "description": "Route + cheapest fuel stops across the USA (500-mile range, 10 mpg). Set base_url first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. New York → Los Angeles (coast to coast)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "About 2,800 miles: several fuel stops, one routing call. Send it twice: the second answer is cached (meta.cached = true, 0 API calls).",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Dallas → Chicago (POST JSON)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Dallas, TX\",\n  \"finish\": \"Chicago, IL\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            ""
+          ]
+        },
+        "description": "Same endpoint with a JSON body."
+      }
+    },
+    {
+      "name": "3. Coordinates input",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Seattle → Miami given as lat,lon.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=47.6062,-122.3321&finish=25.7617,-80.1918",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "47.6062,-122.3321"
+            },
+            {
+              "key": "finish",
+              "value": "25.7617,-80.1918"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Street address (geocoded, needs ORS key)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "A full address goes to the OpenRouteService geocoder: 2 map API calls in total (1 geocode + 1 route).",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=1600 Pennsylvania Ave NW, Washington DC&finish=Atlanta, GA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "1600 Pennsylvania Ave NW, Washington DC"
+            },
+            {
+              "key": "finish",
+              "value": "Atlanta, GA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. GeoJSON of the trip",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Route line + fuel stops as a FeatureCollection (paste into geojson.io). Reuses the cached plan.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/geojson/?start=New York, NY&finish=Los Angeles, CA",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route",
+            "geojson"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "New York, NY"
+            },
+            {
+              "key": "finish",
+              "value": "Los Angeles, CA"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Error: place outside the USA",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Returns 400 with a clear message.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Paris, France&finish=Dallas, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Paris, France"
+            },
+            {
+              "key": "finish",
+              "value": "Dallas, TX"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Error: missing finish",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Returns 400.",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Dallas, TX",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "route"
+          ],
+          "query": [
+            {
+              "key": "start",
+              "value": "Dallas, TX"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
