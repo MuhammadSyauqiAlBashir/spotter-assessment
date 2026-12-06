@@ -78,7 +78,8 @@
   const plan = JSON.parse(document.getElementById("plan-data").textContent);
   const map = L.map("map").setView([39.5, -98.35], 4);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"
+    maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin",  // OSM refuses tile requests without a Referer
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
   if (plan) {
     const line = L.geoJSON(plan.route.geometry, { style: { color: "#0b6bcb", weight: 5, opacity: .85 } }).addTo(map);

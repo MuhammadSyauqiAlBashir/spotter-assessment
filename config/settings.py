@@ -34,6 +34,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+# Map tile servers need to see which site asks for tiles (they refuse requests without a Referer).
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
